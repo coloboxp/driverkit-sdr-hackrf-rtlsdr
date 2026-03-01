@@ -1,0 +1,10 @@
+libhackrf-driverkit
+Copyright (c) 2026 Alejandro Aleman
+
+This project includes and adapts material from third-party open-source projects,
+including HackRF (Great Scott Gadgets) and RTL-SDR (Osmocom).
+
+Upstream source references and pinned commits are listed in:
+- THIRD_PARTY_SOURCES.md
+
+Please preserve attribution and license notices when redistributing this project.

@@ -1,0 +1,77 @@
+#ifndef RTLSDRUSBDriver_h
+#define RTLSDRUSBDriver_h
+
+#include <Availability.h>
+#include <DriverKit/IOMemoryDescriptor.iig>
+#include <DriverKit/IOService.iig>
+#include <DriverKit/IOUserClient.iig>
+#include <USBDriverKit/IOUSBHostInterface.iig>
+#include <USBDriverKit/IOUSBHostPipe.iig>
+
+class RTLSDRUSBDriver : public IOService
+{
+public:
+    virtual bool init(void) override;
+    virtual kern_return_t Start(IOService* provider) override;
+    virtual kern_return_t Stop(IOService* provider) override;
+    virtual void free(void) override;
+
+    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient** userClient) override;
+
+    kern_return_t OpenDevice(void) LOCALONLY;
+    kern_return_t CloseDevice(void) LOCALONLY;
+
+    kern_return_t SetCenterFreq(uint32_t freqHz) LOCALONLY;
+    kern_return_t SetSampleRate(uint32_t sampleRateHz) LOCALONLY;
+    kern_return_t SetTunerGainMode(uint32_t manualMode) LOCALONLY;
+    kern_return_t SetTunerGain(uint32_t gainTenthDb) LOCALONLY;
+
+    kern_return_t ResetBuffer(void) LOCALONLY;
+    kern_return_t StartRX(void) LOCALONLY;
+    kern_return_t StopRX(void) LOCALONLY;
+    kern_return_t GetStatsScalar(uint64_t* scalarOutput, uint32_t scalarOutputCount) LOCALONLY;
+
+    virtual void CompleteRx(
+        OSAction* action,
+        IOReturn status,
+        uint32_t actualByteCount,
+        uint64_t completionTimestamp)
+        TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    IOMemoryDescriptor* CopyMappedMemory(uint64_t type) LOCALONLY;
+};
+
+class RTLSDRUserClient : public IOUserClient
+{
+protected:
+    static kern_return_t StaticOpen(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticClose(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetCenterFreq(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetSampleRate(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetTunerGainMode(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetTunerGain(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticResetBuffer(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStartRX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStopRX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticGetStats(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+
+public:
+    virtual bool init(void) override;
+    virtual kern_return_t Start(IOService* provider) override;
+    virtual kern_return_t Stop(IOService* provider) override;
+    virtual void free(void) override;
+
+    virtual kern_return_t ExternalMethod(
+        uint64_t selector,
+        IOUserClientMethodArguments* arguments,
+        const IOUserClientMethodDispatch* dispatch,
+        OSObject* target,
+        void* reference) override;
+
+    virtual kern_return_t CopyClientMemoryForType(
+        uint64_t type,
+        uint64_t* options,
+        IOMemoryDescriptor** memory) override;
+};
+
+#endif /* RTLSDRUSBDriver_h */

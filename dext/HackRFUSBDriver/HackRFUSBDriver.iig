@@ -1,0 +1,93 @@
+#ifndef HackRFUSBDriver_h
+#define HackRFUSBDriver_h
+
+#include <Availability.h>
+#include <DriverKit/IOMemoryDescriptor.iig>
+#include <DriverKit/IOService.iig>
+#include <DriverKit/IOUserClient.iig>
+#include <USBDriverKit/IOUSBHostInterface.iig>
+#include <USBDriverKit/IOUSBHostPipe.iig>
+
+class HackRFUSBDriver : public IOService
+{
+public:
+    virtual bool init(void) override;
+    virtual kern_return_t Start(IOService* provider) override;
+    virtual kern_return_t Stop(IOService* provider) override;
+    virtual void free(void) override;
+
+    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient** userClient) override;
+
+    kern_return_t OpenDevice(void) LOCALONLY;
+    kern_return_t CloseDevice(void) LOCALONLY;
+
+    kern_return_t SetFreq(uint64_t freqHz) LOCALONLY;
+    kern_return_t SetSampleRate(uint32_t freqHz, uint32_t divider) LOCALONLY;
+    kern_return_t SetLNAGain(uint32_t gainDb) LOCALONLY;
+    kern_return_t SetVGAGain(uint32_t gainDb) LOCALONLY;
+    kern_return_t SetTXVGAGain(uint32_t gainDb) LOCALONLY;
+    kern_return_t SetAmpEnable(uint32_t enabled) LOCALONLY;
+    kern_return_t SetAntennaEnable(uint32_t enabled) LOCALONLY;
+
+    kern_return_t StartRX(void) LOCALONLY;
+    kern_return_t StopRX(void) LOCALONLY;
+
+    kern_return_t StartTX(void) LOCALONLY;
+    kern_return_t StopTX(void) LOCALONLY;
+    kern_return_t GetStatsScalar(uint64_t* scalarOutput, uint32_t scalarOutputCount) LOCALONLY;
+
+    virtual void CompleteRx(
+        OSAction* action,
+        IOReturn status,
+        uint32_t actualByteCount,
+        uint64_t completionTimestamp)
+        TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    virtual void CompleteTx(
+        OSAction* action,
+        IOReturn status,
+        uint32_t actualByteCount,
+        uint64_t completionTimestamp)
+        TYPE(IOUSBHostPipe::CompleteAsyncIO);
+
+    IOMemoryDescriptor* CopyMappedMemory(uint64_t type) LOCALONLY;
+};
+
+class HackRFUserClient : public IOUserClient
+{
+protected:
+    static kern_return_t StaticOpen(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticClose(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetFreq(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetSampleRate(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetLNAGain(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetVGAGain(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetTXVGAGain(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetAmpEnable(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticSetAntennaEnable(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStartRX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStopRX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStartTX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticStopTX(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+    static kern_return_t StaticGetStats(OSObject* target, void* reference, IOUserClientMethodArguments* arguments) LOCALONLY;
+
+public:
+    virtual bool init(void) override;
+    virtual kern_return_t Start(IOService* provider) override;
+    virtual kern_return_t Stop(IOService* provider) override;
+    virtual void free(void) override;
+
+    virtual kern_return_t ExternalMethod(
+        uint64_t selector,
+        IOUserClientMethodArguments* arguments,
+        const IOUserClientMethodDispatch* dispatch,
+        OSObject* target,
+        void* reference) override;
+
+    virtual kern_return_t CopyClientMemoryForType(
+        uint64_t type,
+        uint64_t* options,
+        IOMemoryDescriptor** memory) override;
+};
+
+#endif /* HackRFUSBDriver_h */

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>$(DEVELOPMENT_LANGUAGE)</string>
+  <key>CFBundleExecutable</key>
+  <string>$(EXECUTABLE_NAME)</string>
+  <key>CFBundleIdentifier</key>
+  <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>$(PRODUCT_NAME)</string>
+  <key>CFBundlePackageType</key>
+  <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
+  <key>CFBundleShortVersionString</key>
+  <string>1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>IOKitPersonalities</key>
+  <dict>
+    <key>HackRFUSBDriver</key>
+    <dict>
+      <key>CFBundleIdentifier</key>
+      <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+      <key>CFBundleIdentifierKernel</key>
+      <string>com.apple.kpi.iokit</string>
+      <key>IOClass</key>
+      <string>IOService</string>
+      <key>IOProviderClass</key>
+      <string>IOUSBHostInterface</string>
+      <key>IOUserClass</key>
+      <string>HackRFUSBDriver</string>
+      <key>IOUserServerName</key>
+      <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+      <key>idVendor</key>
+      <integer>7504</integer>
+      <key>idProductArray</key>
+      <array>
+        <!-- 0x604B: HackRF Jawbreaker -->
+        <integer>24651</integer>
+        <!-- 0x6089: HackRF One / Praline -->
+        <integer>24713</integer>
+        <!-- 0xCC15: rad1o -->
+        <integer>52245</integer>
+      </array>
+      <key>UserClientProperties</key>
+      <dict>
+        <key>IOClass</key>
+        <string>IOUserUserClient</string>
+        <key>IOUserClass</key>
+        <string>HackRFUserClient</string>
+      </dict>
+    </dict>
+  </dict>
+  <key>OSBundleUsageDescription</key>
+  <string>HackRF USBDriverKit SDR driver.</string>
+</dict>
+</plist>
